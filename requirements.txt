@@ -1,2 +1,4 @@
 streamlit
 sarvamai
+pypdf
+python-docx

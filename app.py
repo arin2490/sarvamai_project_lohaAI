@@ -3,6 +3,7 @@ import streamlit as st
 from document import extract_text, format_documents_context
 from opponent import build_character, reply
 from voice import listen, speak
+from intake import render_setup
 
 st.set_page_config(page_title="Rehearsal", page_icon="🎙️", layout="wide")
 
@@ -166,24 +167,8 @@ chat = st.session_state.chats[st.session_state.active_chat_id]
 st.title("Rehearsal")
 
 if chat["character"] is None:
-    st.caption(
-        "Share your situation by voice and/or attach documents to set the context."
-    )
     _render_document_controls(chat)
-    audio = st.audio_input("What's going on?", key=f"setup_audio_{chat['id']}")
-    if audio:
-        text, lang = listen(audio)
-        docs_context = format_documents_context(chat["documents"])
-        chat["character"] = build_character(text, docs_context=docs_context)
-        chat["last_lang"] = lang
-        chat["title"] = chat["character"].get("role") or "Rehearsal"
-        st.rerun()
-    elif chat["documents"]:
-        if st.button("Start with uploaded documents"):
-            docs_context = format_documents_context(chat["documents"])
-            chat["character"] = build_character("", docs_context=docs_context)
-            chat["title"] = chat["character"].get("role") or "Rehearsal"
-            st.rerun()
+    render_setup(chat)
 else:
     st.caption(f"You're facing: {chat['character'].get('role', 'Opponent')}")
     _render_document_controls(chat)
@@ -203,16 +188,17 @@ else:
         "Your turn", key=f"turn_{chat['id']}_{len(chat['history'])}"
     )
     if audio:
-        said, lang = listen(audio)
-        chat["last_lang"] = lang
-        chat["prev_conceded"] = list(chat["character"].get("conceded", []))
-        docs_context = format_documents_context(chat["documents"])
-        line, chat["character"] = reply(
-            chat["character"],
-            chat["history"],
-            said,
-            docs_context=docs_context,
-        )
-        chat["history"] += [("user", said), ("assistant", line)]
-        chat["voice"] = speak(line, lang)
+        with st.spinner("They're thinking..."):
+            said, lang = listen(audio)
+            chat["last_lang"] = lang
+            chat["prev_conceded"] = list(chat["character"].get("conceded", []))
+            docs_context = format_documents_context(chat["documents"])
+            line, chat["character"] = reply(
+                chat["character"],
+                chat["history"],
+                said,
+                docs_context=docs_context,
+            )
+            chat["history"] += [("user", said), ("assistant", line)]
+            chat["voice"] = speak(line, lang)
         st.rerun()

@@ -22,6 +22,9 @@ def listen(audio):
 
 def speak(text, language):
     """Text -> audio the browser can play."""
+    supported = {f"{c}-IN" for c in "en hi bn ta te kn ml mr gu pa od".split()}
+    if language not in supported:
+        language = "en-IN"
     r = _get_client().text_to_speech.convert(
         text=text, model="bulbul:v3",
         language_code=language, speaker="shubh")

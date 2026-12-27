@@ -1,15 +1,5 @@
 import json
-import streamlit as st
-from sarvamai import SarvamAI
-
-_client = None
-
-
-def _get_client():
-    global _client
-    if _client is None:
-        _client = SarvamAI(api_subscription_key=st.secrets["SARVAM_API_KEY"])
-    return _client
+from voice import get_client as _get_client
 
 
 def reply(character, history, said, docs_context=""):

@@ -20,7 +20,7 @@ def render_setup(chat):
             st.audio(sound, format="audio/wav", autoplay=True)
         else:
             st.subheader("What's going on?")
-        st.caption("Speak for under 30 seconds, then press stop.")
+        st.caption("Provide some context, then press stop.")
         audio = st.audio_input("Your answer", key=f"setup_{key}")
         skip = bool(chat["notes"]) and st.button("That's enough, continue")
         only_docs = (not chat["notes"] and bool(docs)
@@ -61,9 +61,24 @@ def render_setup(chat):
         level = st.radio("How tough should they be?",
                          ["Easy", "Normal", "Hard"], index=1,
                          horizontal=True, key=f"level_{chat['id']}")
+        ideal = st.text_input("Ideal outcome (optional)",
+                              key=f"ideal_{chat['id']}")
+        acceptable = st.text_input("Acceptable outcome (optional)",
+                                   key=f"acceptable_{chat['id']}")
+        walk_away = st.text_input("Walk-away limit (optional)",
+                                  key=f"walkaway_{chat['id']}")
         if st.button("Yes, start", type="primary"):
             with st.spinner("Getting them ready..."):
                 situation = "\n".join(chat["notes"]) + "\n" + docs
+                chat["outcomes"] = {
+                    k: v.strip()
+                    for k, v in (
+                        ("ideal", ideal),
+                        ("acceptable", acceptable),
+                        ("walk_away", walk_away),
+                    )
+                    if v.strip()
+                }
                 chat["character"] = build_character(situation, level)
-                chat["title"] = chat["character"].get("role") or "Rehearsal"
+                chat["title"] = chat["character"].get("role") or "New Session"
             st.rerun()

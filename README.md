@@ -53,5 +53,5 @@
    *(Or export it in your shell: `export SARVAM_API_KEY="your-sarvam-api-key"`.)*
 3. Start the app:
    ```bash
-   streamlit run app.py
+   python3 -m streamlit run app.py
    ```

@@ -38,7 +38,7 @@
    ```toml
    SARVAM_API_KEY = "your-sarvam-api-key"
    ```
-4. Deploy—anyone with the app URL can use Loha AI without needing their own API key.
+4. Deploy—anyone with the app URL can use Loha AI without needing their own API key: (https://sarvamaiprojectrehearsal-mjtjzpnvhmpdauhhtjtyz3.streamlit.app/)
 
 ## Running Locally
 
